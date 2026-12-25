@@ -10,6 +10,13 @@
 <meta property="og:description" content="Tek başına ya da arkadaşınla iple bağlı zirveye tırman. 60 seviye, patronlar, dünya sıralaması. Tarayıcıda ücretsiz oyna!">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%97%3C/text%3E%3C/svg%3E">
+  menu: { bpm: 108, root: 60, prog: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], lead: 'triangle', arp: 'square', bass: 'triangle', drums: 1, seed: 3 },
+  w0: { bpm: 122, root: 55, prog: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], lead: 'square', arp: 'triangle', bass: 'triangle', drums: 2, seed: 11 },
+  w1: { bpm: 116, root: 62, prog: [[0, 4, 7], [-2, 2, 5], [5, 9, 12], [0, 4, 7]], lead: 'triangle', arp: 'square', bass: 'square', drums: 2, seed: 23 },
+  w2: { bpm: 100, root: 53, prog: [[0, 4, 7], [4, 7, 11], [5, 9, 12], [7, 11, 14]], lead: 'sine', arp: 'triangle', bass: 'triangle', drums: 1, seed: 37 },
+  w3: { bpm: 94, root: 57, prog: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]], lead: 'sine', arp: 'sine', bass: 'triangle', drums: 1, seed: 41, minor: 1 },
+  w4: { bpm: 136, root: 52, prog: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [-2, 2, 5]], lead: 'square', arp: 'sawtooth', bass: 'sawtooth', drums: 3, seed: 59, minor: 1 },
+  boss: { bpm: 152, root: 48, prog: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]], lead: 'square', arp: 'sawtooth', bass: 'sawtooth', drums: 3, seed: 71, minor: 1 },
 <meta name="theme-color" content="#14203d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -225,7 +232,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="how">
       <h3>Zirveye tırman</h3>
       <p>Her seviyede tepedeki bayrağa ulaş. Yolda <b>3 yıldız</b> var, hepsini toplarsan seviyeyi 3 yıldızla bitirirsin. 5 bölüm, 60 seviye: kolaydan çok zora.</p>
-      <p><b>Can:</b> yüksekten düşen karakter can kaybeder ve sersemler. 🍎 elma 1 can, altın elma tam can verir. Canı biten bayılır, son bayraktan devam edersin.</p>
+      <p><b>Can:</b> yüksekten düşen karakter can kaybeder ve sersemler. 🍎 elma 1 can, altın elma tam can verir. Canı biten bayılır, son bayraktan yarım canla devam edersin.</p>
     </div>
     <div class="how">
       <h3>Tek kişi: kancalı ip</h3>
@@ -295,7 +302,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .miles span.got{background:#2bb39a}
 </style>
 <div class="ov dim" id="lbO" hidden>
-  <button class="back" id="lbBack">‹ Geri</button>
+  <button class="back" id="lbBack" data-back="menu">‹ Geri</button>
   <div class="panel" style="width:min(520px,100%)">
     <h2 class="h2">🏆 Dünya Sıralaması</h2>
     <p class="sub">Sonsuz Tırmanış'ta en yükseğe çıkanlar</p>
@@ -320,7 +327,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="hudtgt" id="hTgt" hidden></div>
 
 <div class="ov dim" id="questO" hidden>
-  <button class="back" id="qBack">‹ Geri</button>
+  <button class="back" id="qBack" data-back="menu">‹ Geri</button>
   <div class="panel" style="width:min(560px,100%)">
     <h2 class="h2">Günlük görevler</h2>
     <p class="sub" id="qSub"></p>
@@ -629,7 +636,8 @@ function genLevel(b, i, bump) {
     SEC[s](n);
   }
   const summit = y;
-  pl.push({ x: fitX(lastX + side * 60, 260) - 130, y: summit, w: 260, h: 30, type: 'summit', zone: z });
+  const SW = i === LPB - 1 ? WORLD - 2 * WALL - 70 : 260;
+  pl.push({ x: fitX(lastX + side * 60, SW) - SW / 2, y: summit, w: SW, h: 30, type: 'summit', zone: z });
   const sp = pl[pl.length - 1]; sp.fx = sp.x + sp.w / 2;
   // 3 yıldız: seviyenin üç bölgesinden birer tane, yolun hafif dışında
   const height = -summit;
@@ -675,6 +683,7 @@ function genLevel(b, i, bump) {
     for (let k = 0; k < nJ; k++) {
       const yy = -300 - (k + 0.5) * (height - 500) / nJ + (er() - 0.5) * 120, side = er() < 0.5 ? 0 : 1, wx = side ? WORLD - WALL - 60 : WALL;
       if (pl.some((q) => q.type === 'rock' && q.x < wx + 60 && q.x + q.w > wx && q.y < yy + 50 && q.y + q.h > yy - 50)) continue;
+      if (i === LPB - 1 && yy < summit + 700) continue;
       jt.push({ y: yy, side, len: Math.round(lerp(150, 290, d) * (0.85 + er() * 0.3)), per: lerp(5.2, 3.4, d) + er() * 1.2, off: er() * 6 });
     }
   }
@@ -1113,15 +1122,15 @@ function faint() {
   if (LV.endless) { endEndless(); return; }
   fainting = true; faints++;
   const c = cp || { x: 360, y: 0 };
-  P.forEach((pl, k) => { pl.x = c.x + (P.length > 1 ? (k ? 50 : -50) : 0); pl.y = c.y - R - 2; pl.vx = pl.vy = 0; pl.hp = maxHp(); pl.hurt = 0; pl.hop = 0; pl.anchored = false; pl.grip = 1; fallFrom[k] = pl.y; });
+  P.forEach((pl, k) => { pl.x = c.x + (P.length > 1 ? (k ? 50 : -50) : 0); pl.y = c.y - R - 2; pl.vx = pl.vy = 0; pl.hp = Math.max(1, Math.ceil(maxHp() / 2)); pl.hurt = 0; pl.hop = 0; pl.anchored = false; pl.grip = 1; fallFrom[k] = pl.y; });
   const Pb = P[1] || P[0]; rope.forEach((q, k) => { q.x = q.px = lerp(P[0].x, Pb.x, k / (rope.length - 1)); q.y = q.py = P[0].y; }); hook.st = 'idle'; hook.ch = 2;
   if (LV.lava) lavaY = c.y + 520;
-  camY = c.y; showTip((cp ? 'Son bayraktan devam. ' : 'Baştan başlıyorsun. ') + FAINT_LINES[Math.floor(Math.random() * FAINT_LINES.length)], 2.8, 'Bayıldın!');
+  camY = c.y; showTip((cp ? 'Son bayraktan yarım canla devam. Elma bul! ' : 'Baştan başlıyorsun. ') + FAINT_LINES[Math.floor(Math.random() * FAINT_LINES.length)], 2.8, 'Bayıldın!');
   say(P[0], 'Neredeyim?'); SFX.flag();
   setTimeout(() => (fainting = false), 500);
 }
 // =================== Patron saldırıları ===================
-const BATK = { blob: ['slam', 'spawn', 'slam'], kirpi: ['roll', 'spikes', 'roll', 'spikes'], golem: ['rocks', 'slam', 'rain'], yeti: ['ice', 'roar', 'slam', 'ice'], ejder: ['fire', 'rain', 'slam', 'fire', 'spikes'] };
+const BATK = { blob: ['slam', 'slam', 'spawn'], kirpi: ['roll', 'spikes', 'roll', 'spikes'], golem: ['rocks', 'slam', 'rain'], yeti: ['ice', 'roar', 'slam', 'ice'], ejder: ['fire', 'rain', 'slam', 'fire', 'spikes'] };
 const BNAME = { slam: 'Yer sarsıntısı! Zıpla!', spawn: 'Yavrularını çağırıyor!', roll: 'Yuvarlanıyor! Kaç!', spikes: 'Dikenler havada!', rocks: 'Kaya fırlatıyor!', rain: 'Tepeden kaya yağacak!', ice: 'Buz topları!', roar: 'Kükreme! Bir yere tutun!', fire: 'Ateş püskürtüyor! Arkasına geç!' };
 let waves = [];
 function bossEnd(e) { e.atk = null; e.busy = false; e.jy = 0; e.roll = 0; e.tele = 0; e.atkCd = (e.hp < e.max / 2 ? 1.25 : 2) + Math.random() * 0.7; }
@@ -1139,7 +1148,7 @@ function bossAI(e, dt) {
     else if (!a.done) { a.done = 1; e.jy = 0; shake = 12; SFX.crack(); SFX.rumble(); waves.push({ x: e.x, y: p.y, d: -1, r: 0, p }, { x: e.x, y: p.y, d: 1, r: 0, p }); for (let k = 0; k < 18; k++) particles.push({ x: e.x + (Math.random() - 0.5) * 60, y: p.y, vx: (Math.random() - 0.5) * 400, vy: -Math.random() * 260, life: 0.7, c: LV.zone === 4 ? '#ff7a2a' : '#d8c3a0', r: 3 + Math.random() * 3 }); }
     else if (tt > 1.0) bossEnd(e);
   } else if (a.k === 'spawn') {
-    if (!a.done) { a.done = 1; SFX.boing(); for (const k of [-1, 1]) { const m = mkEnemy({ t: 'blob', plat: p }); m.x = clamp(e.x + k * 60, p.x + 24, p.x + p.w - 24); m.minion = true; enemies.push(m); for (let q = 0; q < 6; q++) puff(m.x, m.y - 10, '#c08bff'); } }
+    if (!a.done) { a.done = 1; SFX.boing(); const alive = enemies.filter((m) => m.minion && !m.dead).length, nS = Math.max(0, 2 - alive); for (const k of [-1, 1].slice(0, nS)) { const m = mkEnemy({ t: 'blob', plat: p }); m.x = clamp(e.x + k * 60, p.x + 24, p.x + p.w - 24); m.minion = true; enemies.push(m); for (let q = 0; q < 6; q++) puff(m.x, m.y - 10, '#c08bff'); } }
     if (tt > 0.6) bossEnd(e);
   } else if (a.k === 'roll') {
     e.roll = e.dir * 440; e.spin = (e.spin || 0) + dt * 14 * e.dir;
@@ -1401,8 +1410,7 @@ function charLocked(k) { const ch = CHARS[k]; if (!ch.lock) return false; if (pr
 // =================== Dünya sıralaması (Supabase) ===================
 // Supabase projenin adresi ve "anon / publishable" anahtarı. Boş kalırsa sıralama "yakında" görünür.
 const SB_URL = 'https://dkbmkxvoumnpiddiytrt.supabase.co';
-const SB_KEY = 'sb_publishable_F_w6j9RbwiDvlv21O5fVVw_pz7uxSb4';
-
+const SB_KEY = 'sb_publishable_F_w6j9RbwiDvlv21O5fVVw_pz7uxSb4'; // ← tırnakların arasına sb_publishable_ ile başlayan anahtarını yapıştır
 const LB = { pid: store.get('ipteyiz.pid', null), nick: store.get('ipteyiz.nick', ''), list: [], week: [], tab: 'all', next: null, passed: new Set() };
 if (!LB.pid) { LB.pid = 'p' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('ipteyiz.pid', LB.pid); }
 const lbOn = () => !!(SB_URL && SB_KEY);
@@ -1414,7 +1422,7 @@ const NICK_A = ['Zıpzıp', 'Uçan', 'Cesur', 'Minik', 'Şimşek', 'Kahraman', '
 const NICK_B = ['Panda', 'Penguen', 'Keçi', 'Tilki', 'Kurbağa', 'Ayıcık', 'Tavşan', 'Kedi', 'Maymun', 'Ejder', 'Robo', 'Dağcı'];
 const randNick = () => `${NICK_A[Math.floor(Math.random() * NICK_A.length)]} ${NICK_B[Math.floor(Math.random() * NICK_B.length)]} ${10 + Math.floor(Math.random() * 90)}`;
 async function sbFetch(path, opts = {}) {
-  const r = await fetch(SB_URL.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  const r = await fetch(SB_URL.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts, headers: { apikey: SB_KEY, ...(SB_KEY.startsWith('eyJ') ? { Authorization: 'Bearer ' + SB_KEY } : {}), 'Content-Type': 'application/json', ...(opts.headers || {}) } });
   if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.json();
 }
 async function lbLoad() {
